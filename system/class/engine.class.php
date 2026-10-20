@@ -52,6 +52,7 @@
             if( !empty( $view_file ) ){
                return $globals->smarty->fetch( $view_file );
             } elseif( is_object($objData) || is_array($objData) ){
+               header('Content-Type: application/json; charset=utf-8');
                return json_encode( $objData );
             } elseif( !is_object( $objData ) ){
                return $objData;
