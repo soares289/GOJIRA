@@ -22,22 +22,7 @@
             } else {
                $file = $class . '/' . $proc;
             }
-
-            //Passa as variaveis para o template
-            $globals->smarty->assign( 'class'      , $class );
-            $globals->smarty->assign( 'proc'       , $proc );
-            $globals->smarty->assign( 'param'      , $param );
-            $globals->smarty->assign( 'objData'    , $objData );
-            $globals->smarty->assign( 'globals'    , $globals );
-            $globals->smarty->assign( 'env'        , $globals->environment );
-
-            foreach( $globals as $index => $obj ){
-               if( !preg_match('/db|database|conn|connection|smarty/i', $index) ){
-                  $globals->smarty->assign( $index, $globals->$index );   
-               }
-            }
-
-
+            
             //Aceita mais de uma extensão de arquivo
             $view_file = '';
             foreach( $template_ext as $ext ){
@@ -50,7 +35,24 @@
 
             //Renderiza o view
             if( !empty( $view_file ) ){
-               return $globals->smarty->fetch( $view_file );
+            
+               //Variáveis ficam no escopo do template para que renders aninhados não sobrescrevam as do template pai
+               $template = $globals->smarty->createTemplate( $view_file, null, null, $globals->smarty );
+
+               $template->assign( 'class'      , $class );
+               $template->assign( 'proc'       , $proc );
+               $template->assign( 'param'      , $param );
+               $template->assign( 'objData'    , $objData );
+               $template->assign( 'globals'    , $globals );
+               $template->assign( 'env'        , $globals->environment );
+
+               foreach( $globals as $index => $obj ){
+                  if( !preg_match('/db|database|conn|connection|smarty/i', $index) ){
+                     $template->assign( $index, $globals->$index );
+                  }
+               }
+
+               return $template->fetch();
             } elseif( is_object($objData) || is_array($objData) ){
                header('Content-Type: application/json; charset=utf-8');
                return json_encode( $objData );
