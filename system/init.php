@@ -31,6 +31,31 @@
       $globals->cfg    = new Config( $absPath );
       $globals->smarty = new \Smarty\Smarty();
 
+
+      /* Modificadores PHP usados nos templates Smarty (ex: {$valor|trim}).
+      O Smarty 4.3+ emite "Using php-function ... as a modifier is deprecated" quando a função
+      não está registrada como plugin; o registro explícito resolve essa mensagem.
+      Os modificadores nativos do Smarty (escape, default, date_format, number_format, etc.)
+      não precisam de registro e não devem ser listados aqui. */
+      $php_modifiers = [
+         'trim', 'ltrim', 'rtrim',
+         'strtolower', 'strtoupper', 'ucfirst', 'lcfirst', 'ucwords',
+         'substr', 'str_replace', 'str_pad', 'implode',
+         'json_encode', 'urlencode', 'rawurlencode', 'htmlspecialchars', 'sprintf',
+         'abs', 'intval', 'floatval', 'is_numeric', 'in_array',
+         'array_keys', 'array_values', 'array_filter', 'array_map', 'array_sum',
+         'array_unique', 'array_reverse', 'array_slice', 'array_merge', 'array_column',
+         'mb_strtolower', 'mb_strtoupper', 'mb_substr', 'mb_strlen',
+         'date', 'strtotime', 'basename', 'pathinfo', 'md5', 'sha1', 'base64_encode', 'preg_replace',
+      ];
+
+      foreach( $php_modifiers as $modifier ){
+         if( function_exists( $modifier ) ){
+            $globals->smarty->registerPlugin( 'modifier', $modifier, $modifier );
+         }
+      }
+
+      
       //Se não tiver gerado na aplicação a URL base, gera agora.
       if( !isset( $baseURL ) ){
          $baseURL = $globals->cfg->getConfig( PROJECT_ID . '_ENGINE', 'BASE_URL');
